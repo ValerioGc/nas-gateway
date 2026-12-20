@@ -2,14 +2,44 @@
 //! the interface itself, which is `index.html`'s to draw.
 
 use axum::{
-    http::{header, HeaderValue, Method, StatusCode},
+    http::{header, HeaderMap, HeaderValue, Method, StatusCode},
     response::{IntoResponse, Response},
 };
 use std::path::{Component, Path};
 
 const NO_INDEX: &str = "noindex, nofollow, noarchive, nosnippet, noimageindex";
 
-pub async fn serve(root: &Path, method: &Method, path: &str) -> Response {
+/// Whether the browser takes a gzip answer. A weight of zero refuses it.
+fn accepts_gzip(headers: &HeaderMap) -> bool {
+    headers
+        .get_all(header::ACCEPT_ENCODING)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .any(|item| {
+            let (coding, weight) = item.split_once(';').unwrap_or((item, "q=1"));
+            coding.trim().eq_ignore_ascii_case("gzip")
+                && weight
+                    .trim()
+                    .strip_prefix("q=")
+                    .and_then(|weight| weight.parse::<f32>().ok())
+                    .is_some_and(|weight| weight > 0.0)
+        })
+}
+
+/// The gzip copy the package keeps beside a file, when the browser takes it and it is there.
+async fn compressed(file: &Path, headers: &HeaderMap) -> Option<Vec<u8>> {
+    if !accepts_gzip(headers) {
+        return None;
+    }
+    let mut copy = file.as_os_str().to_owned();
+    copy.push(".gz");
+    tokio::fs::read(copy).await.ok()
+}
+
+/// Answers with the file of `path`, or with its gzip copy when `accepted`, the headers of the request,
+/// allow it.
+pub async fn serve(root: &Path, method: &Method, path: &str, accepted: &HeaderMap) -> Response {
     if method != Method::GET && method != Method::HEAD {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();
     }
@@ -34,19 +64,28 @@ pub async fn serve(root: &Path, method: &Method, path: &str) -> Response {
         return StatusCode::NOT_FOUND.into_response();
     };
 
-    let bytes = match tokio::fs::read(&file).await {
-        Ok(bytes) => bytes,
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return StatusCode::NOT_FOUND.into_response()
-        }
-        Err(error) => {
-            eprintln!("cannot read {}: {error}", file.display());
-            return StatusCode::SERVICE_UNAVAILABLE.into_response();
-        }
+    let gzip = compressed(&file, accepted).await;
+    let encoded = gzip.is_some();
+    let bytes = match gzip {
+        Some(bytes) => bytes,
+        None => match tokio::fs::read(&file).await {
+            Ok(bytes) => bytes,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return StatusCode::NOT_FOUND.into_response()
+            }
+            Err(error) => {
+                eprintln!("cannot read {}: {error}", file.display());
+                return StatusCode::SERVICE_UNAVAILABLE.into_response();
+            }
+        },
     };
     let mut response = bytes.into_response();
     let headers = response.headers_mut();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(mime(&file)));
+    headers.insert(header::VARY, HeaderValue::from_static("accept-encoding"));
+    if encoded {
+        headers.insert(header::CONTENT_ENCODING, HeaderValue::from_static("gzip"));
+    }
 
     headers.insert(
         header::CACHE_CONTROL,

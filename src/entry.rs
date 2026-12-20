@@ -54,7 +54,7 @@ pub async fn handle(
     }
 
     match &config.ui {
-        Some(root) => ui::serve(root, request.method(), path).await,
+        Some(root) => ui::serve(root, request.method(), path, request.headers()).await,
         None => StatusCode::NOT_FOUND.into_response(),
     }
 }

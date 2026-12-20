@@ -34,6 +34,7 @@ fn interface(name: &str) -> PathBuf {
     std::fs::create_dir_all(ui.join("assets")).unwrap();
     std::fs::write(ui.join("index.html"), "<html>launcher</html>").unwrap();
     std::fs::write(ui.join("assets/index-abc.js"), "console.log(1)").unwrap();
+    std::fs::write(ui.join("assets/index-abc.js.gz"), "gzip copy").unwrap();
     std::fs::write(root.join("secret.txt"), "secret").unwrap();
     ui
 }
@@ -116,6 +117,27 @@ async fn the_interface_is_served_with_its_routes_and_its_assets() {
 
     let (status, _, _) = call(&app, get("/assets/missing.js", "nas.internal")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn the_gzip_copy_of_the_interface_goes_only_to_a_browser_that_takes_it() {
+    let (app, _database) = gateway("gzip").await;
+
+    for (accepted, path, encoded, expected) in [
+        ("gzip, br", "/assets/index-abc.js", true, "gzip copy"),
+        ("gzip;q=0", "/assets/index-abc.js", false, "console.log(1)"),
+        ("gzip", "/login", false, "<html>launcher</html>"),
+    ] {
+        let mut request = get(path, "nas.internal");
+        request
+            .headers_mut()
+            .insert(header::ACCEPT_ENCODING, accepted.parse().unwrap());
+        let (status, body, headers) = call(&app, request).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body, expected, "{accepted}");
+        assert_eq!(headers[header::VARY], "accept-encoding");
+        assert_eq!(headers.contains_key(header::CONTENT_ENCODING), encoded);
+    }
 }
 
 #[tokio::test]
