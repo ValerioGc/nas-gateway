@@ -92,6 +92,8 @@ impl Connected<IncomingStream<'_, TlsListener>> for Peer {
 }
 
 pub fn server_config(pki: Arc<Pki>) -> Result<ServerConfig, String> {
+    // rustls deprecates ring only because it lacks post-quantum key exchange.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut roots = RootCertStore::empty();
     roots

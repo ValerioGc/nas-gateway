@@ -40,6 +40,7 @@ async fn serve(pki: &Arc<Pki>) -> SocketAddr {
 }
 
 fn client(pki: &Pki, device: Option<&DeviceCredential>) -> ClientConfig {
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut roots = RootCertStore::empty();
     roots
@@ -150,6 +151,7 @@ async fn a_browser_that_does_not_trust_the_authority_is_not_served_unknowingly()
     assert!(refused.to_lowercase().contains("certificate"), "{refused}");
 }
 
+#[allow(deprecated)]
 fn trusting(root: &[u8]) -> ClientConfig {
     let mut roots = RootCertStore::empty();
     roots.add(CertificateDer::from(root.to_vec())).unwrap();

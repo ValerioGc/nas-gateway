@@ -47,6 +47,7 @@ fn fixture(port: u16) -> (Fixture, Config, Arc<Connection>) {
     (Fixture(path), config, connection)
 }
 
+#[allow(deprecated)]
 async fn https(port: u16, pki: &Pki) -> String {
     let mut roots = RootCertStore::empty();
     roots
