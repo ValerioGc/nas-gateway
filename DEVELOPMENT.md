@@ -27,6 +27,7 @@ src/
   ui.rs              # Static UI files
   shares.rs          # Shared-folder password synchronization through the privileged helper
   store.rs           # SQLite database and migrations
+  watchdog.rs        # systemd watchdog, alive only while its own GET /health is answered
   auth/              # Accounts (Argon2id), sessions, email codes, policy, lockout, devices, and mTLS
 migrations/          # Numbered SQL migrations embedded in the binary
 tests/               # Router integration tests; common/ contains shared helpers

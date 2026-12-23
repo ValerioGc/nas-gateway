@@ -182,6 +182,15 @@ launcher over loopback at `POST /internal/mail/code` with `{ to, purpose, code }
 is never forwarded from the browser. Recovery responses are identical whether the account or
 address exists or not, and invalid codes count toward the address's failed-attempt limit.
 
+The gateway takes part in the systemd watchdog when its unit sets `WatchdogSec=`. The launcher
+adds that setting through a drop-in (`nas-os-gateway.service.d/nas-os-watchdog.conf`, 120
+seconds) only when the watchdog is turned on in the System Monitor, and it is off by default.
+Every third of that time the gateway asks itself for `GET /health`, on the screen listener when
+there is one and otherwise on the plain listener, and sends `WATCHDOG=1` to systemd only after an
+answer. A blocked gateway is then restarted, while a busy one keeps running. The setting applies
+from the next start of the unit, and it is removed from a console or over SSH with
+`sudo systemctl start nas-os-performance@watchdog-off.service`.
+
 ## Installation
 
 Each release publishes `nas-gateway-<version>-linux-x64.tar.gz` and its `.sha256`. The package

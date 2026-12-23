@@ -28,6 +28,7 @@ mod router;
 mod shares;
 mod store;
 pub mod tls;
+pub mod watchdog;
 pub use store::copy as copy_database;
 mod ui;
 

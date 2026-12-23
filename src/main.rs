@@ -7,7 +7,7 @@ use nas_os_gateway::{
     connection::Connection,
     discovery, first_device, pki,
     tls::{self, Peer, ScreenListener, TlsListener},
-    Config,
+    watchdog, Config,
 };
 use std::{
     net::{IpAddr, Ipv4Addr},
@@ -73,6 +73,11 @@ async fn serve() -> Result<(), Failure> {
         )),
         None => None,
     };
+    tokio::spawn(watchdog::keep(watchdog::probe_address(
+        port_of("GATEWAY_SCREEN_PORT"),
+        address,
+        port,
+    )));
     let on_screen = {
         let app = app.clone();
         let stopped = stopped.clone();
