@@ -5,6 +5,22 @@ All notable changes to the gateway of nas-os are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.5]
+
+- Added the optional systemd watchdog.
+
+## [0.9.4]
+
+- Updated the dependencies.
+
+## [0.9.3]
+
+- The files of the interface are served compressed with gzip.
+
+## [0.9.2]
+
+- Revised the documentation and the messages of the scripts.
+
 ## [0.9.1]
 
 - Minor bug fixes and performance improvements.
