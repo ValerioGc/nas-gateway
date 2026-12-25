@@ -1,9 +1,9 @@
-//! Whether a device certificate is required, and the check every request goes through.
+//! The check of the device certificates.
 //!
-//! The handshake accepts a browser with no certificate or with one the authority of the NAS
-//! signed (`tls.rs`). When mTLS is on, a request goes on only with a certificate of a device
-//! that is not revoked nor expired. The others get a page that says so. What a device needs before
-//! it has a certificate, the health of the gateway and the authority to trust, stays open.
+//! The handshake accepts a browser without a certificate or with one signed by the authority of the
+//! NAS (`tls.rs`). With mTLS on, only a device that is not revoked nor expired goes on, and the
+//! others get a page that says why. The routes a device needs before it has a certificate stay
+//! open.
 
 use crate::{auth::devices, tls::Peer, Sessions};
 use axum::{
@@ -37,8 +37,8 @@ pub async fn set(db: &SqlitePool, enabled: bool) -> Result<(), sqlx::Error> {
     Ok(())
 }
 
-/// Whether a request came on the port of the monitor connected to the NAS: whoever sits at the
-/// machine needs no device certificate.
+/// Whether a request came on the port of the monitor connected to the NAS, which needs no device
+/// certificate.
 pub fn from_screen(request: &Request) -> bool {
     request
         .extensions()
@@ -46,7 +46,6 @@ pub fn from_screen(request: &Request) -> bool {
         .is_some_and(|ConnectInfo(peer)| peer.screen)
 }
 
-/// The fingerprint of the device certificate of the connection a request came on.
 pub fn certificate(request: &Request) -> Option<String> {
     request
         .extensions()
@@ -83,7 +82,7 @@ fn refused() -> Response {
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;background:#172027;color:#f2f7f5}main{max-width:32rem;padding:2rem}p{color:#a4b6c3}</style></head>
 <body><main>
 <h1>Device certificate required</h1>
-<p>This NAS only accepts devices with a valid client certificate. Create a certificate in Security Center from an authorized device, then install it in your browser.</p>
+<p>Access to this NAS requires a valid device certificate. A new certificate is created in Security Center from an authorized device, then installed in this browser.</p>
 </main></body>
 </html>
 "#,
