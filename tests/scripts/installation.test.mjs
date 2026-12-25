@@ -35,7 +35,7 @@ describe('the installation scripts', () => {
 
       assert.match(source, /^set -[eu]*u[eo]*/m);
       assert.equal(lines[0], '#!/usr/bin/env bash');
-      assert.ok(lines.slice(1, 12).filter((line) => line.startsWith('#')).length > 3);
+      assert.ok(lines.slice(1, 12).filter((line) => line.startsWith('#')).length > 0);
     });
   }
 
@@ -187,7 +187,6 @@ describe('check.sh', () => {
 describe('uninstall.sh', () => {
   const source = readFileSync(join(INSTALLATION, 'scripts/uninstall.sh'), 'utf8');
 
-  /** The section that stops the gateway, run with a systemctl that knows the unit or not. */
   function service(loadState) {
     const section = source.slice(
       source.indexOf('load=$(systemctl show "$NAME.service"'),

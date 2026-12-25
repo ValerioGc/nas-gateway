@@ -1,7 +1,9 @@
-//! The phones of the NAS Mobile app. A phone gets its certificate once the account password is
-//! confirmed (`POST /auth/mobile`); from then on its requests under `/client/files/` go to the File
-//! application with that certificate only, and to the routes that browse and change the files of
-//! the disks. The gateway names the account to the application, as it does for a browser that signed in.
+//! The phones of the NAS Mobile app.
+//!
+//! A phone gets its certificate once the password is confirmed (`POST /auth/mobile`). Its requests
+//! under `/client/files/` reach only the routes of the File application that browse and change the
+//! files, and only with that certificate. The gateway names the account to the application, as it
+//! does for a browser.
 
 use crate::{
     auth::{

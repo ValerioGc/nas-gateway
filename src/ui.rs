@@ -1,5 +1,5 @@
-//! The built interface. A path is a file inside the directory or, without an extension, a route of
-//! the interface itself, which is `index.html`'s to draw.
+//! The built interface. A path without an extension is a route of the interface and gets
+//! `index.html`.
 
 use axum::{
     http::{header, HeaderMap, HeaderValue, Method, StatusCode},
@@ -37,8 +37,7 @@ async fn compressed(file: &Path, headers: &HeaderMap) -> Option<Vec<u8>> {
     tokio::fs::read(copy).await.ok()
 }
 
-/// Answers with the file of `path`, or with its gzip copy when `accepted`, the headers of the request,
-/// allow it.
+/// Sends the gzip copy when `accepted`, the headers of the request, allow it.
 pub async fn serve(root: &Path, method: &Method, path: &str, accepted: &HeaderMap) -> Response {
     if method != Method::GET && method != Method::HEAD {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();

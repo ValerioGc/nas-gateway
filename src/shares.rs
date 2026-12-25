@@ -1,6 +1,6 @@
-//! The password of the folders shared on the local network. The gateway hands it to the root helper
-//! behind `Config::shares` at every check and change, then forgets it. DEVELOPMENT.md describes the
-//! two-line protocol.
+//! The password of the folders shared on the local network, handed to the root helper behind
+//! `Config::shares` at every check and change, then forgotten. DEVELOPMENT.md describes the
+//! protocol.
 
 use std::{path::Path, time::Duration};
 use tokio::{

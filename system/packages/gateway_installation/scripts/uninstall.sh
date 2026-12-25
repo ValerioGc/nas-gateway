@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-#
-# Removes the gateway from the machine. The account and the sessions stay unless --purge asks for
-# them. --purge asks to type 'delete' first, --yes next to it skips the question. The installation
-# leaves it in /usr/local/lib/nas-os-gateway, where the removal of the whole NAS runs it.
+# Removes the gateway. The account and the sessions stay unless --purge asks for them, after a
+# confirmation that --yes skips.
 #
 #   sudo scripts/uninstall.sh [--purge [--yes]]
 

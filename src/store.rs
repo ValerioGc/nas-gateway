@@ -1,5 +1,3 @@
-//! Gateway DB
-
 use sqlx::{
     sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous},
     SqlitePool,
@@ -43,9 +41,8 @@ pub async fn open(path: Option<&Path>) -> Result<SqlitePool, sqlx::Error> {
     Ok(pool)
 }
 
-/// A consistent copy of the database at `target`, made while the gateway keeps working: `VACUUM
-/// INTO` reads one snapshot of the database and its write-ahead log, which copying the files would
-/// not. Written aside and renamed, so `target` is never half a copy.
+/// `VACUUM INTO` reads one snapshot, write-ahead log included, and the rename never leaves half a
+/// copy at `target`.
 pub async fn copy(pool: &SqlitePool, target: &Path) -> Result<(), sqlx::Error> {
     let mut aside = target.as_os_str().to_owned();
     aside.push(".new");

@@ -1,5 +1,4 @@
-# Continuous Integration pipeline for the gateway of nas-os. 
-# Runs tests on every pull request towards main, including Dependabot's.
+# Tests of every pull request towards main, Dependabot's included.
 name: CI
 
 on:

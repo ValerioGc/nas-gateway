@@ -1,6 +1,5 @@
-//! Sessions on the server:
-//! The cookie carries an opaque token, the table the SHA-256 of it.
-//! A session ends after a while without use, and in any case after a fixed time.
+//! Sessions kept on the server. The cookie carries an opaque token and the table its SHA-256. A
+//! session ends after a while without use, and in any case after a fixed time.
 
 use sha2::{Digest, Sha256};
 use sqlx::SqlitePool;

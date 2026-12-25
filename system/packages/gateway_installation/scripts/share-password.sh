@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-#
-# Keeps in Samba the password of the account of the NAS, for the folders shared on the local
-# network. It runs as root for one connection of nas-os-share-password.socket, which only the
-# gateway may open, and reads two lines from it:
+# Keeps in Samba the password of the account of the NAS, as root for one connection of
+# nas-os-share-password.socket. It reads two lines and answers `ok` or `error: <why>`.
 #
 #   set|update
 #   <password>
 #
-# `set` makes (or makes again) the Samba account of the user of the shares, `update` changes it
-# only where it was made. The user is the one of the machine the launcher created for the account
-# of the setup wizard (nas-os-terminal@.service.d/user.conf). The answer is one line, `ok` or
-# `error: <why>`. The password goes to smbpasswd on its standard input, never in an argument.
+# `set` makes the Samba account of the user of the shares, `update` changes it only where it exists.
+# The password goes to smbpasswd on its standard input, never in an argument.
 
 set -euo pipefail
 

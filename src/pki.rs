@@ -1,6 +1,6 @@
-//! The certificate authority of the NAS and the server certificate it signs. They live in the state
-//! directory and the certificate in use is served from memory, so a change of names or settings
-//! needs no restart. DEVELOPMENT.md lists the files.
+//! The certificate authority of the NAS and the server certificate it signs, kept in the state
+//! directory. The certificate in use is served from memory, so a change needs no restart.
+//! DEVELOPMENT.md lists the files.
 
 use p12_keystore::{
     Certificate as P12Certificate, KeyStore, KeyStoreEntry, PrivateKey, PrivateKeyChain,
@@ -74,7 +74,6 @@ impl ResolvesServerCert for Pki {
     }
 }
 
-/// A certificate as the settings show it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CertificateInfo {
@@ -105,7 +104,7 @@ fn address(bytes: &[u8]) -> Option<String> {
     }
 }
 
-/// What a certificate in DER says: who it is, who signed it, what it is valid for and until when.
+/// Subject, issuer, names and validity of a certificate in DER.
 pub fn describe(der: &[u8]) -> Result<CertificateInfo, String> {
     let (_, certificate) = X509Certificate::from_der(der)
         .map_err(|_| "a certificate that cannot be read".to_owned())?;
@@ -136,7 +135,6 @@ pub fn describe(der: &[u8]) -> Result<CertificateInfo, String> {
     })
 }
 
-/// A name the certificate can be issued for: an address, or a host name with an optional `*.`.
 pub fn valid_name(name: &str) -> bool {
     if name.parse::<IpAddr>().is_ok() {
         return true;
@@ -160,8 +158,7 @@ pub fn valid_name(name: &str) -> bool {
         })
 }
 
-/// The names the certificate of the NAS is issued for by itself: its host name, the same under
-/// `.local`, the loopback, the address it reaches the network with, and any `GATEWAY_TLS_NAMES`.
+/// Host name, the same under `.local`, loopback, network address and `GATEWAY_TLS_NAMES`.
 pub fn automatic_names() -> Vec<String> {
     let mut names = Vec::new();
     if let Ok(host) = fs::read_to_string("/proc/sys/kernel/hostname") {
@@ -172,8 +169,8 @@ pub fn automatic_names() -> Vec<String> {
         }
     }
     names.extend(["localhost".to_owned(), "127.0.0.1".to_owned()]);
-    // Connecting a datagram socket sends nothing: it only picks the address a packet would leave
-    // from, which is the one the other devices of the network reach the NAS on.
+    // Connecting a datagram socket sends nothing, it only picks the address the other devices of
+    // the network see.
     let primary = UdpSocket::bind("0.0.0.0:0")
         .and_then(|socket| socket.connect("192.0.2.1:9").map(|()| socket))
         .and_then(|socket| socket.local_addr())
@@ -222,8 +219,7 @@ pub fn custom_identity(certificate: &str, key: &str) -> Result<CertifiedKey, Str
     certified(chain, &key)
 }
 
-/// What a device receives: its certificate and key in a PKCS#12 file, and the password of the
-/// file, shown once.
+/// The PKCS#12 file of a device and its password, shown once.
 pub struct DeviceCredential {
     pub fingerprint: String,
     pub p12: Vec<u8>,
@@ -247,7 +243,6 @@ pub fn certificate_pem(der: &[u8]) -> String {
     )
 }
 
-/// The certificate and key the gateway answers HTTPS with, in DER.
 pub struct ServerIdentity {
     pub chain: Vec<Vec<u8>>,
     pub key: Vec<u8>,
@@ -401,7 +396,6 @@ impl Pki {
         })
     }
 
-    /// The names the user added to the certificate of the NAS.
     pub fn extra_names(&self) -> Vec<String> {
         fs::read_to_string(self.directory.join(EXTRA_NAMES))
             .unwrap_or_default()
@@ -495,7 +489,6 @@ impl Pki {
         Ok(())
     }
 
-    /// Issues the certificate of the NAS again, whatever its names and its age.
     pub fn renew(&self, automatic: &[String]) -> Result<(), String> {
         let _ = fs::remove_file(self.directory.join("server.names"));
         self.activate(automatic)
@@ -564,8 +557,7 @@ impl Pki {
         })
     }
 
-    /// A certificate for one device, named after it, in a PKCS#12 file with the authority, under a
-    /// password made for it.
+    /// Issues the certificate of a device, in a PKCS#12 file with the authority and a new password.
     pub fn issue_device(&self, name: &str) -> Result<DeviceCredential, String> {
         let pair = KeyPair::generate().map_err(|error| error.to_string())?;
         let mut params = CertificateParams::default();

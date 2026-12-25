@@ -1,5 +1,3 @@
-//! The account that signs in to the NAS
-
 use argon2::{
     password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Argon2,
@@ -78,7 +76,6 @@ pub async fn exists(db: &SqlitePool) -> Result<bool, sqlx::Error> {
         .await
 }
 
-/// The name of the account of the NAS, the first one made.
 pub async fn owner(db: &SqlitePool) -> Option<String> {
     sqlx::query_scalar("SELECT username FROM accounts ORDER BY created_at, rowid LIMIT 1")
         .fetch_optional(db)
@@ -147,7 +144,7 @@ pub async fn set_password(
         .map_err(|error| error.to_string())
 }
 
-/// Renames the account, with its sessions and its codes: who is signed in stays signed in.
+/// Renames the account with its sessions and codes, so who is signed in stays signed in.
 pub async fn rename(db: &SqlitePool, from: &str, to: &str) -> Result<(), sqlx::Error> {
     let mut transaction = db.begin().await?;
     // The rows that name the account follow it inside the transaction, checked at its end.
@@ -192,7 +189,6 @@ pub async fn set_email(
         .map(|_| ())
 }
 
-/// Whether the password of the account may be reset with a code mailed to its recovery address.
 pub async fn recovery(db: &SqlitePool, username: &str) -> bool {
     sqlx::query_scalar::<_, i64>("SELECT recovery FROM accounts WHERE username = ?")
         .bind(username)

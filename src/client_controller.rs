@@ -1,9 +1,9 @@
-//! The computers of the sync client. A computer gets its certificate once the account password is
-//! confirmed (`POST /auth/clients`). from then on its requests under `/client/sync/` go to the
-//! client routes of the sync application only with that certificate, and the gateway names the
-//! computer to the application (`x-nas-client`, the identity of its sync engine), a header nobody
-//! else can set. Revoking or removing the computer drops its engine from the sync application
-//! too, retried until the application confirms it.
+//! The computers of the sync client.
+//!
+//! A computer gets its certificate once the password is confirmed (`POST /auth/clients`). Its
+//! requests under `/client/sync/` go to the sync application only with that certificate, and the
+//! gateway names the computer in `x-nas-client`, a header nobody else can set. Revoking a computer
+//! also drops its engine from the sync application, retried until confirmed.
 
 use crate::{
     auth::{
@@ -27,14 +27,13 @@ use std::{sync::Arc, time::Duration};
 
 const APPLICATION: &str = "nas-sync-manager";
 
-/// header that names the computer to the sync application.
+/// Names the computer to the sync application.
 pub const CLIENT_HEADER: &str = "x-nas-client";
 const BODY_LIMIT: usize = 64 * 1024;
 
 /// How often the engines of revoked computers are retried.
 const RETRY_EVERY: Duration = Duration::from_secs(300);
 
-/// How long a stopped sync application is waited for after it is started.
 const START_WAIT: Duration = Duration::from_millis(500);
 const START_TRIES: usize = 20;
 
@@ -210,8 +209,8 @@ async fn start(launcher: &str) {
     }
 }
 
-/// Drops the engines of the revoked computers from the sync application. One it does not know, or
-/// a NAS without the application, counts as dropped.
+/// Drops the engines of the revoked computers. One the sync application does not know, or a NAS
+/// without it, counts as dropped.
 pub async fn revoke_pending(db: &SqlitePool, launcher: &str) {
     let Ok(pending) = devices::pending_revocations(db).await else {
         return;

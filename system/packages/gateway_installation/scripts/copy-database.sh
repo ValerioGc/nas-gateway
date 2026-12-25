@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-#
-# Copies the database of the gateway before an update, so going back to the previous release finds
-# the account and the sessions as it knew them:
+# Copies the database of the gateway before an update, so the previous release finds the account and
+# the sessions as it knew them.
 #
 #   scripts/copy-database.sh <state directory>
 #
-# install.sh runs it with the gateway stopped, then gateway.db and its write-ahead log, when there
-# is one, are one consistent set of files, copied together with their owner (the dynamic user of the
-# unit) into before-update/gateway-<UTC time>.db. The last five copies are kept.
+# install.sh runs it with the gateway stopped, so gateway.db and its write-ahead log are consistent.
+# The last five copies stay in before-update/.
 
 set -euo pipefail
 

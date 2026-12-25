@@ -100,14 +100,12 @@ fn mail_failed() -> Refused {
     )
 }
 
-/// The user of the session, or a 401 that sends the browser to the sign-in.
 pub(crate) async fn user(sessions: &Sessions, headers: &HeaderMap) -> Result<String, Refused> {
     controller::signed_in(sessions, headers)
         .await
         .ok_or(Refused(StatusCode::UNAUTHORIZED, "sign in first"))
 }
 
-/// The user of the session, once the request carries the code of the password confirmed again.
 pub(crate) async fn confirmed(
     sessions: &Sessions,
     codes: &Codes,
@@ -294,7 +292,6 @@ pub async fn switch_recovery(
     )
 }
 
-/// Whether the sign-in page offers the reset: a verified address with the reset by mail on.
 pub async fn recovery_offer(State(sessions): State<Sessions>) -> Response {
     let enabled = accounts::recovery_offered(&sessions.0).await;
     reply(Ok(Json(RecoveryOffer { enabled })))

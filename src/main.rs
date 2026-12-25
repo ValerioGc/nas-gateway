@@ -1,6 +1,5 @@
-//! The gateway. Without arguments it serves the NAS, `account create` (name and password on two
-//! lines of the input), `ca` and `device create` prepare it, `--version` answers the launcher. The
-//! ports come from `GATEWAY_PORT`, `GATEWAY_TLS_PORT` and `GATEWAY_SCREEN_PORT`, see README.md.
+//! The gateway. Without arguments it serves the NAS, `account create`, `ca` and `device create`
+//! prepare it, and `--version` answers the launcher. README.md lists the variables of the ports.
 
 use nas_os_gateway::{
     account, authority,
@@ -171,7 +170,7 @@ async fn start_discovery(
     }
 }
 
-/// The name and the password on the input, never on the command line, where anybody reads them.
+/// Read from the input, since anybody can read a command line.
 async fn create_account() -> ExitCode {
     let mut lines = BufReader::new(tokio::io::stdin()).lines();
     let username = lines.next_line().await.ok().flatten().unwrap_or_default();
@@ -188,7 +187,6 @@ async fn create_account() -> ExitCode {
     }
 }
 
-/// The authority of the NAS, in PEM, created the first time.
 fn print_ca() -> ExitCode {
     match authority(&Config::from_env()) {
         Ok(Some(pki)) => {
@@ -206,7 +204,6 @@ fn print_ca() -> ExitCode {
     }
 }
 
-/// `--name <name> [--icon <icon>] [--enable-mtls]`, read from the arguments after `device create`.
 async fn create_device(arguments: &[String]) -> ExitCode {
     let mut name = None;
     let mut icon = "desktop".to_owned();

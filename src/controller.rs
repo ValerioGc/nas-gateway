@@ -150,12 +150,10 @@ pub(crate) fn address(peer: Option<&Extension<ConnectInfo<Peer>>>) -> IpAddr {
     )
 }
 
-/// The fingerprint of the device certificate the connection showed.
 fn certificate(peer: Option<&Extension<ConnectInfo<Peer>>>) -> Option<&str> {
     peer.and_then(|Extension(ConnectInfo(peer))| peer.certificate.as_deref())
 }
 
-/// The password once more, for one request that needs it (`confirm.rs`)
 pub async fn confirm(
     State(sessions): State<Sessions>,
     Extension(throttle): Extension<Throttle>,

@@ -1,5 +1,4 @@
-# Build and release pipeline of the gateway of nas-os, triggered by a version tag. 
-# Tests and checks are performed before building the release package.
+# Build and release pipeline, triggered by a version tag. The checks run locally before it.
 name: Build
 
 on:

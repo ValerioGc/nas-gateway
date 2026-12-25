@@ -371,7 +371,6 @@ async fn a_stopped_sync_application_is_started_and_waited_for() {
     );
 }
 
-/// A launcher that writes down whether each request reached it as secure.
 async fn secure_launcher() -> (String, Seen) {
     let seen: Seen = Arc::default();
     let log = seen.clone();

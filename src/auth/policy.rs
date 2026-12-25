@@ -32,7 +32,6 @@ impl Policy {
     }
 }
 
-/// The saved policy, or the default one when the table cannot be read.
 pub async fn load(db: &SqlitePool) -> Policy {
     sqlx::query_as::<_, (bool, u32, u32)>(
         "SELECT enabled, attempts, lock_minutes FROM sign_in_policy WHERE id = 1",

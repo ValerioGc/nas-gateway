@@ -1,5 +1,5 @@
-//! The devices allowed in when mTLS is on, each known by the fingerprint of the certificate it was
-//! given. Renewing a device revokes what it had and issues a pending one.
+//! The devices allowed in when mTLS is on, each known by the fingerprint of its certificate.
+//! Renewing one revokes what it had and issues a pending certificate.
 
 use crate::{now_ms, pki::DeviceCredential};
 use serde::{Deserialize, Serialize};
@@ -52,7 +52,6 @@ impl DeviceInput {
     }
 }
 
-/// A name of a device, trimmed, when it is one.
 pub fn valid_name(name: &str) -> Option<&str> {
     let name = name.trim();
     ((1..=60).contains(&name.chars().count()) && !name.chars().any(char::is_control))
@@ -95,7 +94,6 @@ pub struct Device {
     pub name: String,
     pub icon: Icon,
     pub created_at: i64,
-    /// The newest certificate of the device.
     pub certificate: Option<Certificate>,
     /// The device of the connection that asked.
     pub current: bool,
@@ -166,7 +164,6 @@ fn device(row: Row, current: Option<&str>) -> Device {
     }
 }
 
-/// Every device with its newest certificate, and what narrows or orders them.
 macro_rules! select_devices {
     ($tail:literal) => {
         concat!(
@@ -219,7 +216,6 @@ async fn insert_certificate<'e>(
     Ok(())
 }
 
-/// A new device with its first certificate, pending until it signs in.
 pub async fn create(
     db: &SqlitePool,
     name: &str,
@@ -323,7 +319,7 @@ async fn exists(db: &SqlitePool, id: i64) -> Result<bool, sqlx::Error> {
         .map(|found| found.is_some())
 }
 
-/// The certificates of the device revoked, and a new one pending. False when there is no such
+/// Revokes the certificates of the device and issues a pending one. False when there is no such
 /// device.
 pub async fn renew(
     db: &SqlitePool,
@@ -340,7 +336,6 @@ pub async fn renew(
     Ok(true)
 }
 
-/// The engine of a computer of the sync client, kept to be dropped by the sync application.
 async fn queue_revocation<'e>(
     executor: impl sqlx::SqliteExecutor<'e>,
     id: i64,
@@ -357,7 +352,6 @@ async fn queue_revocation<'e>(
     Ok(())
 }
 
-/// Every certificate of the device revoked
 pub async fn revoke(db: &SqlitePool, id: i64) -> Result<bool, sqlx::Error> {
     if !exists(db, id).await? {
         return Ok(false);
@@ -380,14 +374,12 @@ pub async fn remove(db: &SqlitePool, id: i64) -> Result<bool, sqlx::Error> {
     Ok(removed.rows_affected() > 0)
 }
 
-/// The engines of revoked computers still to drop.
 pub async fn pending_revocations(db: &SqlitePool) -> Result<Vec<String>, sqlx::Error> {
     sqlx::query_scalar("SELECT sync_id FROM sync_revocations ORDER BY since")
         .fetch_all(db)
         .await
 }
 
-/// The sync application dropped the engine of a revoked computer.
 pub async fn revocation_done(db: &SqlitePool, sync_id: &str) -> Result<(), sqlx::Error> {
     sqlx::query("DELETE FROM sync_revocations WHERE sync_id = ?")
         .bind(sync_id)
@@ -396,15 +388,14 @@ pub async fn revocation_done(db: &SqlitePool, sync_id: &str) -> Result<(), sqlx:
     Ok(())
 }
 
-/// What a computer of the sync client is let in as: its engine, and whether its certificate was
-/// never used (only then may it pair).
+/// The engine of a computer of the sync client, which may pair only while its certificate was never
+/// used.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Client {
     pub sync_id: String,
     pub state: CertificateState,
 }
 
-/// The computer of the sync client a certificate lets in, when it does.
 pub async fn client(db: &SqlitePool, fingerprint: &str) -> Option<Client> {
     let row: Option<(String, String)> = sqlx::query_as(
         "SELECT d.sync_id, c.state FROM device_certificates c JOIN devices d ON d.id = c.device_id
@@ -438,7 +429,6 @@ pub async fn mobile(db: &SqlitePool, fingerprint: &str) -> Option<CertificateSta
     state.map(|state| CertificateState::parse(&state))
 }
 
-/// The device a certificate lets in, when it does.
 pub async fn admitted(db: &SqlitePool, fingerprint: &str) -> Option<Admitted> {
     let row: Option<(i64, String, String)> = sqlx::query_as(
         "SELECT d.id, d.name, c.state FROM device_certificates c JOIN devices d ON d.id = c.device_id

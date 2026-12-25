@@ -1,6 +1,5 @@
-//! IPv4 LAN discovery for NAS Finder, taken over from the wizard. The responder always run, the
-//! base firewall decides whether a query reaches it,
-//! This protocol exposes no account, session, token or machine-id, and grants no access.
+//! IPv4 LAN discovery for NAS Finder, taken over from the wizard. The base firewall decides whether
+//! a query arrives. It exposes no account, session, token or machine-id, and grants no access.
 use sha2::{Digest, Sha256};
 use std::{
     fmt::Write,

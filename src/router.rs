@@ -61,7 +61,7 @@ pub fn routes(
         .route(
             "/auth/certificate/custom",
             put(certificate::install_custom)
-                // A chain and its key in PEM: a few kilobytes, more than the other routes take.
+                // Room for a chain and its key in PEM.
                 .layer(DefaultBodyLimit::max(64 * 1024))
                 .delete(certificate::remove_custom),
         )
@@ -87,7 +87,7 @@ pub fn routes(
         .layer(Extension(codes))
         .layer(Extension(connection.clone()))
         .fallback(move |request: Request| entry::handle(config, signed_in, redeemed, request))
-        // Every request, the fallback included: with mTLS on, only a device certificate lets one in.
+        // Includes the fallback, so with mTLS on nothing is reachable without a device certificate.
         .layer(middleware::from_fn_with_state(
             sessions.clone(),
             mtls::guard,

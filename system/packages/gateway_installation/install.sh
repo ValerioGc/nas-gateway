@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-#
-# Installs the gateway of the NAS, the binary and its unit
-# serving HTTP on port 80 and HTTPS on port 443 without an automatic redirect.
+# Installs the gateway, HTTP on port 80 and HTTPS on port 443, from its release package.
 #
 #   sudo ./install.sh [--no-start] [path/to/binary]
 #   ./install.sh --dry-run        # prints the commands without running them
 #
-# It runs from the release package (`npm run release:package`), which puts the binary in bin/ next
-# to this script. The wizard runs it with --no-start. It holds port 80 while it works, creates the
-# account with `nas-os-gateway account create` and starts the gateway itself when it is done.
-#
-# Before the new binary takes over, the database in its state directory is copied, with the gateway
-# stopped, so the previous release can be put back with the account and the sessions it knew
-# (scripts/copy-database.sh).
+# The wizard uses --no-start, because it holds port 80 until it has created the account. The
+# database is copied before the new binary takes over, so the previous release can be put back.
 
 set -euo pipefail
 

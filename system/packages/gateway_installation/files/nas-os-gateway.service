@@ -1,14 +1,9 @@
-# The entry of the NAS from the browser. It serves the interface, signs the user in and forwards
-# the API and the applications to the launcher, which listens on the loopback only. Installed by
-# `system/packages/gateway_installation/install.sh`, which the wizard runs.
+# The entry of the NAS from the browser. It serves the interface, signs the user in and forwards the
+# rest to the launcher on the loopback.
 #
-# It keeps the account the setup wizard created, the open sessions and the devices allowed in with
-# mTLS in a database of its own, gateway.db in its state directory, and the authority of the NAS in
-# pki/ beside it.
-# HTTPS uses port 443 or the saved one; HTTP may redirect to the chosen HTTPS port.
-# With mTLS on and no redirect,
-# requests without a device certificate are refused, including on port 80, except on the port of
-# the monitor connected to the NAS.
+# Account, sessions and devices are in gateway.db in the state directory, the authority of the NAS
+# in pki/ beside it. With mTLS on, requests without a device certificate are refused on every port,
+# except the one of the monitor connected to the NAS.
 
 [Unit]
 Description=nas-os gateway

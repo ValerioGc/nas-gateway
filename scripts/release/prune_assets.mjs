@@ -39,10 +39,7 @@ export function compareVersions(left, right) {
   return a.pre < b.pre ? -1 : 1;
 }
 
-/**
- * Removes from `directory` the files of releases other than `version` and the one before it, the
- * newest older version among the files named with one of `prefixes`. Answers the removed names.
- */
+/** Removes the files of the releases other than `version` and the one before it. */
 export function pruneAssets(directory, version, prefixes) {
   const files = readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isFile())

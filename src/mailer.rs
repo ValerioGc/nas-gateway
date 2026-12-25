@@ -1,6 +1,5 @@
-//! The codes go out by mail through the launcher, which hands them to the mail application
-//! installed on the NAS. `/internal/` is a path of the launcher the gateway never forwards from a
-//! browser: only the processes of the machine reach it on the loopback.
+//! Sends the codes through the launcher, which hands them to the mail application. The gateway
+//! never forwards `/internal/` from a browser, so only the processes of the machine reach it.
 
 use crate::{auth::email_codes::Purpose, proxy};
 use axum::{
@@ -21,7 +20,6 @@ struct Code<'a> {
     code: &'a str,
 }
 
-/// Sends `code` to `to`, or says the mail application could not.
 pub async fn send(launcher: &str, purpose: Purpose, to: &str, code: &str) -> Result<(), ()> {
     // axum writes the JSON; the gateway carries no serializer of its own.
     let body = Json(Code {

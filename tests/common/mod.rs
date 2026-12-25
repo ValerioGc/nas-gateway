@@ -36,14 +36,12 @@ impl Database {
         }
     }
 
-    /// Creates the account as the wizard does, with `nas-os-gateway account create`.
     pub async fn create_account(&self) {
         account::create(&self.config(String::new()), USERNAME, PASSWORD.to_owned())
             .await
             .expect("the account is created");
     }
 
-    /// The authority of this gateway, in a directory of its own beside the database.
     pub fn pki(&self) -> PathBuf {
         self.0.with_extension("pki")
     }

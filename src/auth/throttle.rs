@@ -1,4 +1,3 @@
-//! Refused sign-ins, counted per address.
 use std::{collections::HashMap, net::IpAddr, sync::Arc, time::Instant};
 use tokio::sync::Mutex;
 

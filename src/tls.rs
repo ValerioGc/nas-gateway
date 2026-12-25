@@ -1,9 +1,6 @@
-//! HTTPS with the certificate of the NAS, asking every browser for a device certificate signed by
-//! the same authority and accepting the ones that have none: whether a request may go on without
-//! one is the gateway's to decide (`auth::mtls`), not the handshake's, so a device without a
-//! certificate still gets a page that says why.
-//!
-//! connection and says nothing holds up nobody else.
+//! HTTPS with the certificate of the NAS. Every browser is asked for a device certificate, and one
+//! without it still gets through the handshake, so the gateway can answer with a page that says why
+//! (`auth::mtls`). A slow handshake holds up nobody else.
 
 use crate::pki::{fingerprint, Pki};
 use axum::{extract::connect_info::Connected, serve::IncomingStream};
@@ -20,8 +17,7 @@ use tokio_rustls::{server::TlsStream, TlsAcceptor};
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const WAITING: usize = 64;
 
-/// Who is on the other end of a connection: the address, and the fingerprint of the device
-/// certificate it showed, if any.
+/// The address of a connection and the fingerprint of the device certificate it showed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Peer {
     pub address: SocketAddr,
@@ -47,9 +43,8 @@ impl Connected<IncomingStream<'_, ScreenListener>> for Peer {
     }
 }
 
-/// The port of the monitor connected to the NAS, on the loopback: plain HTTP, which the base
-/// firewall lets only the browser of the screen reach. Whoever sits at the machine needs no device
-/// certificate.
+/// The port of the monitor connected to the NAS, plain HTTP on the loopback. The base firewall lets
+/// only the browser of the screen reach it, and it needs no device certificate.
 pub struct ScreenListener(pub TcpListener);
 
 impl axum::serve::Listener for ScreenListener {

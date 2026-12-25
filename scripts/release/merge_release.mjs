@@ -1,6 +1,5 @@
-// Automates the release process for the NAS gateway. It handles version bumping, committing, merging into the main branch, and tagging the release.
+// Releases the current branch.
 //
-// Usage:
 // pnpm run release:merge -- [--type=patch|minor|major] [--branch=main] [--dry-run]
 
 import { execFileSync, execSync } from 'node:child_process';
@@ -31,10 +30,7 @@ const cargoPath = join(process.env.CARGO_HOME ?? join(homedir(), '.cargo'), 'bin
 const git = (...args) => execFileSync(gitPath, args, { encoding: 'utf8' }).trim();
 const parse = (version) => version.replace(/^v/, '').split('-')[0].split('.').map(Number);
 
-/**
- * The last release tag, or `null` before the first release. `git describe` fails when there is no
- * tag at all, which is not an error here: it is where every repository starts.
- */
+/** `git describe` fails without tags, which only means no release yet. */
 function latestTag() {
   try {
     return execFileSync(gitPath, ['describe', '--tags', '--abbrev=0', '--match', 'v*'], {
@@ -46,10 +42,7 @@ function latestTag() {
   }
 }
 
-/**
- * The package version when it is already ahead of the last tag, otherwise the next `bump`. The
- * first release is the package version as it stands.
- */
+/** The package version when it is ahead of the last tag, otherwise the next `bump`. */
 export function nextVersion(current, latest, bump) {
   if (!['major', 'minor', 'patch'].includes(bump)) {
     throw new Error(`Unknown release type "${bump}": use patch, minor or major.`);

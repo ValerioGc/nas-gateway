@@ -59,7 +59,6 @@ fn websocket(headers: &HeaderMap) -> bool {
     has(header::UPGRADE, "websocket") && has(header::CONNECTION, "upgrade")
 }
 
-/// Joins the browser and the launcher once both sides have switched protocol.
 async fn tunnel(browser: OnUpgrade, launcher: OnUpgrade) {
     if let (Ok(browser), Ok(launcher)) = (browser.await, launcher.await) {
         let _ =

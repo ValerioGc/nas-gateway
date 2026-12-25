@@ -1,6 +1,5 @@
-//! The routes of mTLS, the authority to trust, the switch, and the devices with their
-//! certificates. They answer the console only, signed in. Issuing a certificate and turning mTLS
-//! on need the password again (`confirm.rs`).
+//! The routes of mTLS, the authority, the switch and the devices, for a signed-in console. Issuing
+//! a certificate and turning mTLS on need the password again (`confirm.rs`).
 
 use crate::{
     auth::{devices, mtls},
@@ -37,7 +36,6 @@ pub(crate) fn parts(request: &Request) -> (HeaderMap, Option<String>) {
     (request.headers().clone(), mtls::certificate(request))
 }
 
-/// The signed-in user.
 async fn caller(sessions: &Sessions, headers: &HeaderMap) -> Result<String, Refused> {
     signed_in(sessions, headers)
         .await
@@ -65,7 +63,6 @@ pub(crate) async fn json<T: serde::de::DeserializeOwned>(request: Request) -> Re
         .map_err(|_| INVALID)
 }
 
-/// The id of a device in a path.
 fn device_id(raw: &str) -> Result<i64, Refused> {
     raw.parse::<i64>()
         .ok()
@@ -105,7 +102,6 @@ struct MtlsState {
     current: Option<devices::Device>,
 }
 
-/// The device whose certificate the connection showed, when it lets one in.
 async fn current_device(sessions: &Sessions, current: Option<&str>) -> Option<devices::Device> {
     let admitted = devices::admitted(&sessions.0, current?).await?;
     devices::find(&sessions.0, admitted.device_id, current)
@@ -327,7 +323,7 @@ pub async fn renew(
         .into_response())
 }
 
-/// Drops at once the engine of a revoked computer of the sync client from the sync application.
+/// Does not wait for the periodic retry.
 fn revoke_sync(sessions: &Sessions, config: &Config) {
     let (db, launcher) = (sessions.0.clone(), config.launcher.clone());
     tokio::spawn(async move { client_controller::revoke_pending(&db, &launcher).await });

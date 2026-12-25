@@ -1,12 +1,11 @@
-//! The codes sent by mail: one proves a new recovery address is the user's, one resets the
-//! password. Six digits, good for a quarter of an hour and five tries, stored only as a SHA-256.
+//! Codes sent by mail, to verify a recovery address or to reset the password. Six digits, valid for
+//! a quarter of an hour and five tries, stored only as a SHA-256.
 
 use super::sessions::hashed;
 use sqlx::SqlitePool;
 use std::{io::Read, time::Duration};
 
 pub const LIFETIME: Duration = Duration::from_secs(15 * 60);
-/// A new code for the same purpose is not sent again before this much time.
 pub const RESEND_AFTER: Duration = Duration::from_secs(60);
 const ATTEMPTS: i64 = 5;
 
@@ -35,7 +34,6 @@ fn new_code() -> std::io::Result<String> {
     Ok(format!("{:06}", u32::from_le_bytes(bytes) % 1_000_000))
 }
 
-/// A plain `local@domain` address, the only form the mails use.
 pub fn valid_email(value: &str) -> bool {
     let Some((local, domain)) = value.split_once('@') else {
         return false;

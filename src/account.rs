@@ -1,19 +1,14 @@
-//! The one account of the NAS, created by the wizard on the machine.
-//!
-//! The wizard runs `nas-os-gateway account create` as root, before the gateway
-//! listens, with the name and the password on the input. The rules are the sign-in's own, and the
-//! name must be free for the user of the terminal, which the wizard creates with the same name.
+//! The one account of the NAS, created by the wizard as root with `nas-os-gateway account create`
+//! before the gateway listens. The name must also be free for the user of the terminal, which the
+//! wizard creates.
 
 use crate::{auth::accounts, store, Config};
 use std::fmt;
 
-/// Why the account was not created
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AccountRefused {
     Invalid,
-    /// The NAS has its account already
     Exists,
-    /// The database cannot be opened or written
     Unavailable(String),
 }
 
@@ -39,7 +34,6 @@ impl fmt::Display for AccountRefused {
     }
 }
 
-/// Creates the account in the database of `config`, once.
 pub async fn create(
     config: &Config,
     username: &str,

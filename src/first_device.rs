@@ -1,4 +1,4 @@
-//! A device created locally on the NAS for administration with `nas-os-gateway device create`.
+//! A device created on the NAS itself with `nas-os-gateway device create`.
 
 use crate::{
     auth::{devices, mtls},
@@ -38,8 +38,7 @@ fn icon(id: &str) -> Option<devices::Icon> {
     }
 }
 
-/// Creates the device `name` with icon `icon_id` and, when `enable`, turns mTLS on. Answers the
-/// JSON the wizard reads.
+/// Turns mTLS on too when `enable`, and answers the JSON the wizard reads.
 pub async fn create(
     config: &Config,
     name: &str,

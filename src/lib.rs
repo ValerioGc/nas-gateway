@@ -35,7 +35,6 @@ mod ui;
 use sqlx::SqlitePool;
 use std::{path::PathBuf, sync::Arc};
 
-/// The database of the gateway
 #[derive(Clone)]
 struct Sessions(SqlitePool);
 
@@ -91,7 +90,6 @@ fn now_ms() -> i64 {
 
 type Failure = Box<dyn std::error::Error + Send + Sync>;
 
-/// The authority of `config`, created the first time.
 pub fn authority(config: &Config) -> Result<Option<Arc<pki::Pki>>, Failure> {
     match config.pki.as_deref() {
         Some(directory) => Ok(Some(Arc::new(pki::Pki::open(directory)?))),
@@ -99,8 +97,8 @@ pub fn authority(config: &Config) -> Result<Option<Arc<pki::Pki>>, Failure> {
     }
 }
 
-/// The gateway of the NAS, which also keeps a copy of its database beside it. `authority` is the
-/// one the HTTPS listener answers with: the settings change its certificate in place.
+/// Also keeps a copy of the database beside it. `authority` is the one the HTTPS listener uses, so
+/// the settings change its certificate in place.
 pub async fn app(
     config: Config,
     authority: Option<Arc<pki::Pki>>,

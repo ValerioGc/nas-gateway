@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-#
-# Checks that the gateway is installed and answers
+# Checks that the gateway is installed and answers.
 #
 #   scripts/check.sh
 

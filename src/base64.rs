@@ -1,5 +1,4 @@
-//! Base64 with padding, the standard alphabet: the PEM of the authority and the PKCS#12 file of a
-//! device, carried in JSON.
+//! Base64 with padding in the standard alphabet.
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

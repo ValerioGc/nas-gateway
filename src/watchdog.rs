@@ -1,7 +1,6 @@
-//! The watchdog of systemd. With `WatchdogSec=` set on the unit, systemd passes `WATCHDOG_USEC` and
-//! restarts the gateway when it stops saying it is alive. The gateway says so only after one of its
-//! own `GET /health` requests has been answered, so a blocked server is restarted while a busy one
-//! is not.
+//! The watchdog of systemd, on when the unit sets `WatchdogSec=`. The gateway says it is alive only
+//! after one of its own `GET /health` requests was answered, so a blocked server is restarted and a
+//! busy one is not.
 
 use std::{
     io,
@@ -21,8 +20,8 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 /// The first bytes of an HTTP answer, whatever its status.
 const ANSWER: &[u8] = b"HTTP/1.";
 
-/// Where the gateway asks itself for `/health`. The loopback listener of the screen when there is
-/// one, otherwise the plain listener, reached on the loopback when it listens on every address.
+/// The listener of the screen when there is one, otherwise the plain one, on the loopback when it
+/// listens on every address.
 pub fn probe_address(screen: Option<u16>, address: IpAddr, port: u16) -> TcpAddress {
     match screen {
         Some(screen) => TcpAddress::from((Ipv4Addr::LOCALHOST, screen)),
@@ -31,8 +30,7 @@ pub fn probe_address(screen: Option<u16>, address: IpAddr, port: u16) -> TcpAddr
     }
 }
 
-/// Whether an HTTP server at `address` answered `GET /health` within `timeout`. Any status counts,
-/// since what matters is that the server answers at all.
+/// Any status counts, what matters is that the server answers.
 pub async fn answers(address: TcpAddress, timeout: Duration) -> bool {
     let probe = async {
         let mut stream = TcpStream::connect(address).await.ok()?;
@@ -47,7 +45,6 @@ pub async fn answers(address: TcpAddress, timeout: Duration) -> bool {
     matches!(tokio::time::timeout(timeout, probe).await, Ok(Some(true)))
 }
 
-/// How often to say the gateway is alive, a third of the time systemd allows, when it watches.
 pub fn interval(usec: Option<&str>) -> Option<Duration> {
     let usec: u64 = usec?.trim().parse().ok().filter(|usec| *usec > 0)?;
     Some(Duration::from_micros(usec / 3))
@@ -69,8 +66,7 @@ pub async fn notify(socket: &str, message: &str) -> io::Result<()> {
     .map_err(io::Error::other)?
 }
 
-/// Says the gateway reached at `address` is alive for as long as it answers. Does nothing when
-/// systemd does not watch it.
+/// Does nothing when systemd does not watch the gateway.
 pub async fn keep(address: TcpAddress) {
     let Some(every) = interval(std::env::var("WATCHDOG_USEC").ok().as_deref()) else {
         return;

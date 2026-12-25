@@ -1,7 +1,5 @@
-//! The requests that ask for the password once more, on top of the session
-//!
-//! The browser sends the password to `POST /auth/confirm` and receives a code, good for one request
-//! within a minute. The request that needs it carries the code in `x-nas-confirmation`.
+//! Requests that ask for the password again, on top of the session. `POST /auth/confirm` answers
+//! with a code good for one request within a minute, carried in `x-nas-confirmation`.
 
 use crate::{
     auth::{accounts, policy, sessions, throttle::Throttle},
@@ -39,7 +37,6 @@ pub(crate) struct Confirmation {
     password: String,
 }
 
-/// Why a confirmation was refused, answered as `{ "error": ... }` with its status.
 pub(crate) struct Refused(pub(crate) StatusCode, pub(crate) &'static str);
 
 impl IntoResponse for Refused {
@@ -48,7 +45,7 @@ impl IntoResponse for Refused {
     }
 }
 
-/// The password of `user` once more, counted with the refused sign-ins of the address.
+/// Checks the password of `user` again, counted with the refused sign-ins of the address.
 pub(crate) async fn checked(
     sessions: &Sessions,
     throttle: &Throttle,
@@ -76,7 +73,6 @@ pub(crate) async fn checked(
 pub struct Codes(Arc<Mutex<HashMap<String, (String, Instant)>>>);
 
 impl Codes {
-    /// A code for one request of `user`, once the password is right ([`checked`]).
     pub(crate) async fn issue(
         &self,
         sessions: &Sessions,
@@ -101,8 +97,7 @@ impl Codes {
         Ok(code)
     }
 
-    /// The value of `x-nas-reauthenticated` for the code the request carried, when it is one this
-    /// gateway gave to `user` within its lifetime.
+    /// The value of `x-nas-reauthenticated` for a code given to `user` and still valid.
     pub(crate) async fn redeem(
         &self,
         code: Option<HeaderValue>,
