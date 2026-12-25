@@ -10,7 +10,7 @@ src/
   router.rs          # /auth routes and forwarding to entry
   entry.rs           # Forward requests to the launcher, with or without a session, and serve the UI
   controller.rs      # Sign-in, sessions, sign-out, and failed-attempt policy
-  confirm.rs         # Password reconfirmation: single-use codes for reset, export, and import
+  confirm.rs         # Password reconfirmation: single-use codes for reset, export, import, and SSH
   account_controller.rs # Account username, password, recovery email, and password reset
   mailer.rs          # Email codes requested from the launcher through /internal/mail/code
   certificate_controller.rs # HTTPS certificate settings: names, renewal, and custom certificates

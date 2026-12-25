@@ -156,8 +156,8 @@ The gateway removes any browser-supplied `X-NAS-User` header and sets it to the 
 It similarly sets `X-NAS-Secure: 1` only for requests received over TLS or from the NAS screen.
 The launcher requires this before accepting or returning passwords or keys for disk encryption
 or network disks. System reset (`POST /api/system/reset`), configuration export
-(`GET /api/system/config`), and configuration import (`POST /api/system/config`) require the
-account password again. The browser sends it to `POST /auth/confirm`, which returns a code valid
+(`GET /api/system/config`), configuration import (`POST /api/system/config`), and SSH activation
+(`PUT /api/settings/ssh`) require the account password again. The browser sends it to `POST /auth/confirm`, which returns a code valid
 for one request within one minute. The browser includes it in `X-NAS-Confirmation`. The gateway
 removes the code and forwards the request with its body intact, adding `X-NAS-Reauthenticated`
 and the username. Browser-supplied authentication headers cannot be trusted. The password never

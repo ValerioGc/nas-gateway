@@ -494,6 +494,7 @@ async fn a_confirmed_request_names_the_user_and_keeps_its_body() {
         ("POST", "/api/system/reset", ""),
         ("GET", "/api/system/config", ""),
         ("POST", "/api/system/config", r#"{"general":{}}"#),
+        ("PUT", "/api/settings/ssh", r#"{"keysOnly":false}"#),
     ] {
         let code = code(&app, &cookie).await;
         let response = app
