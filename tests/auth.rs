@@ -492,6 +492,7 @@ async fn a_confirmed_request_names_the_user_and_keeps_its_body() {
 
     for (method, path, body) in [
         ("POST", "/api/system/reset", ""),
+        ("POST", "/api/system/removal", ""),
         ("GET", "/api/system/config", ""),
         ("POST", "/api/system/config", r#"{"general":{}}"#),
         ("PUT", "/api/settings/ssh", r#"{"keysOnly":false}"#),

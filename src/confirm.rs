@@ -27,7 +27,7 @@ const LIFETIME: Duration = Duration::from_secs(60);
 pub(crate) fn needed(method: &Method, path: &str) -> bool {
     matches!(
         (method.as_str(), path),
-        ("POST", "/api/system/reset")
+        ("POST", "/api/system/reset" | "/api/system/removal")
             | ("GET" | "POST", "/api/system/config")
             | ("PUT", "/api/settings/ssh")
     )
